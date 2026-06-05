@@ -1,0 +1,16 @@
+scan_shadow_filter:
+  ros__parameters:
+    filter1:
+      name: ScanShadowsFilter
+      type: laser_filters/ScanShadowsFilter
+      params:
+        min_angle: 5.0
+        max_angle: 175.0
+        window: 3
+        shadow_threshold: 0.08
+    filter2:
+      name: RangeFilter
+      type: laser_filters/LaserScanRangeFilter
+      params:
+        lower_threshold: 0.12
+        upper_threshold: 20.0

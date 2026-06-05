@@ -1,0 +1,85 @@
+mppi_h:
+  ros__parameters:
+    # topic names
+    ## subscribing topics
+    odom_topic: /groundtruth_odom
+    ref_path_topic: /plan
+    collision_costmap_topic: /local_costmap/costmap
+    distance_error_map_topic: /distance_error_map
+    ref_yaw_map_topic: /ref_yaw_map
+    ## publishing topics
+    control_cmd_vel_topic: /cmd_vel
+    mppi_absvel_topic: /mppi/cmd/absvel
+    mppi_vx_topic: /mppi/cmd/vx
+    mppi_vy_topic: /mppi/cmd/vy
+    mppi_omega_topic: /mppi/cmd/omega
+    calc_time_topic: /mppi/calc_time
+    mppi_overlay_text_topic: /mppi/overlay_text
+    mppi_optimal_traj_topic: /mppi/optimal_traj
+    mppi_sampled_traj_topic: /mppi/sampled_traj
+    mppi_eval_msg_topic: /mppi/eval_info
+
+    # navigation params
+    navigation:
+      xy_goal_tolerance: 0.1  # [强制修改] 缩短误差，让全向模式(Mode 2)有空间发力
+      yaw_goal_tolerance: 0.1 # [强制修改] 
+
+    # target_system params
+    target_system:
+      l_f: 0.24 # [强制修改] 必须和 Python 里的前轮坐标匹配
+      l_r: 0.24 # [强制修改] 必须和 Python 里的后轮坐标匹配
+      d_l: 0.19 # [强制修改] 必须和 Python 里的左轮坐标匹配
+      d_r: 0.19 # [强制修改] 必须和 Python 里的右轮坐标匹配
+      tire_radius: 0.1015 # [强制修改] 轮胎真实半径
+
+    # mode selector params
+    mode_selector:
+      yaw_error_threshold: 0.5 # [rad]
+      dist_error_threshold: 1.5 # [强制修改] 距离 < 1.5m 切换到全向模式，和 Python 阈值保持一致
+
+    # controller params
+    controller:
+      common: 
+        control_interval: 0.05 
+        prediction_horizon: 30 
+        step_len_sec: 0.033 
+
+      mode1: # mode one: mppi_3d (阿克曼模式 - 高速巡航)
+        name: "[mode 1] mppi_3d_b"
+        num_samples: 3000 
+        param_exploration: 0.1
+        param_lambda: 200.0
+        param_alpha: 0.975
+        sigma: [0.5, 0.0, 0.15] # [极其重要] 把中间的 vy 采样降为 0.0，停止与阿克曼打架
+        reduce_computation: false 
+        weight_cmd_change: [0.1, 0.1, 0.1] 
+        weight_vehicle_cmd_change: [1.4, 1.4, 1.4, 1.4, 0.1, 0.1, 0.1, 0.1] 
+        reference_velocity: 1.0 
+        weight_velocity_error: 10.0
+        weight_angular_error: 15.0
+        weight_collision_penalty: 50.0
+        weight_distance_error_penalty: 40.0
+        weight_terminal_state_penalty: 10.0
+        use_sg_filter: true 
+        sg_filter_half_window_size: 4 
+        sg_filter_poly_order: 6
+
+      mode2: # mode two: mppi_4d (全向蟹行模式 - 极限泊车)
+        name: "[mode 2] mppi_4d"
+        num_samples: 3000 
+        param_exploration: 0.1
+        param_lambda: 100.0
+        param_alpha: 0.975
+        sigma: [0.5, 0.5, 0.8, 0.8] # 这里的 4D 采样非常健康，保留
+        reduce_computation: false 
+        weight_cmd_change: [0.1, 0.1, 0.1] 
+        weight_vehicle_cmd_change: [1.4, 1.4, 1.4, 1.4, 0.1, 0.1, 0.1, 0.1] 
+        reference_velocity: 1.0 
+        weight_velocity_error: 10.0
+        weight_angular_error: 15.0
+        weight_collision_penalty: 50.0
+        weight_distance_error_penalty: 40.0
+        weight_terminal_state_penalty: 10.0
+        use_sg_filter: true 
+        sg_filter_half_window_size: 4 
+        sg_filter_poly_order: 6
